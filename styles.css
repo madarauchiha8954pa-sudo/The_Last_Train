@@ -1,0 +1,222 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+
+:root {
+  color-scheme: dark;
+  font-family: "Space Grotesk", "Arial", sans-serif;
+  background: #08090e;
+  color: #eee9dc;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  --paper: #eee9dc;
+  --muted: #9c9b9d;
+  --red: #bd4d43;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  margin: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 50% 52%, #17171c 0, #0d0e13 42%, #07080b 100%);
+}
+
+button { font: inherit; }
+
+.game-shell {
+  position: relative;
+  width: min(100vw, 177.7778vh);
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: #090b12;
+  isolation: isolate;
+  box-shadow: 0 24px 100px #000b, 0 0 0 1px #ffffff12;
+}
+
+#game-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+.game-shell::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 50% 48%, transparent 36%, #03040a88 100%);
+}
+
+.menu-screen,
+.settings-screen {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: grid;
+  align-items: center;
+  justify-items: start;
+  padding: clamp(32px, 8vw, 112px);
+  background: linear-gradient(90deg, #090a10e8 0%, #090a10bb 35%, transparent 76%);
+}
+
+.menu-panel,
+.settings-panel {
+  width: min(100%, 410px);
+  animation: arrive 800ms ease-out both;
+}
+
+.eyebrow,
+.menu-subtitle,
+.menu-hint,
+.game-version {
+  font-family: "DM Mono", monospace;
+  letter-spacing: .19em;
+}
+
+.eyebrow {
+  margin: 0 0 20px;
+  color: #c76d61;
+  font-size: clamp(9px, 1vw, 12px);
+}
+
+h1 {
+  margin: 0;
+  color: #f0ecdf;
+  font-size: clamp(64px, 8.4vw, 112px);
+  font-weight: 700;
+  letter-spacing: -.09em;
+  line-height: .78;
+  text-shadow: 5px 5px 0 #11131a, 0 0 35px #f4e3d222;
+}
+
+h1 span {
+  color: #bd4d43;
+  letter-spacing: .015em;
+}
+
+.menu-subtitle {
+  margin: 24px 0 32px;
+  color: #bbb5a9;
+  font-size: clamp(9px, 1vw, 11px);
+}
+
+.menu-actions {
+  display: grid;
+  gap: 7px;
+  width: 220px;
+}
+
+.menu-button {
+  position: relative;
+  min-height: 46px;
+  padding: 0 17px;
+  border: 1px solid #e8dfd022;
+  background: #090a0eb5;
+  color: #d3d0c8;
+  text-align: left;
+  font-family: "DM Mono", monospace;
+  font-size: 11px;
+  letter-spacing: .17em;
+  cursor: pointer;
+  transition: color 160ms ease, border-color 160ms ease, background 160ms ease, padding 160ms ease;
+}
+
+.menu-button::before {
+  content: ">";
+  display: inline-block;
+  width: 0;
+  overflow: hidden;
+  color: #e4a097;
+  transition: width 160ms ease;
+}
+
+.menu-button:hover,
+.menu-button:focus-visible {
+  padding-left: 12px;
+  border-color: #cf7064a8;
+  outline: none;
+  background: #191318d9;
+  color: #fff4e8;
+}
+
+.menu-button:hover::before,
+.menu-button:focus-visible::before { width: 15px; }
+
+.menu-button-primary { border-color: #a64c4380; color: #f3d9cd; }
+
+.menu-hint {
+  margin: 31px 0 0;
+  color: #77777e;
+  font-size: 9px;
+}
+
+.settings-screen {
+  justify-items: center;
+  background: #08090ee8;
+}
+
+.settings-panel { max-width: 350px; }
+
+.settings-panel h2 {
+  margin: 0;
+  font-size: clamp(40px, 6vw, 62px);
+  letter-spacing: -.07em;
+}
+
+.settings-copy {
+  margin: 15px 0 25px;
+  color: #aaa6a0;
+  font-size: 14px;
+}
+
+.settings-panel .menu-button { width: 100%; margin-top: 8px; }
+
+.game-status {
+  position: absolute;
+  z-index: 3;
+  right: 24px;
+  bottom: 30px;
+  max-width: 330px;
+  margin: 0;
+  color: #e9c2a7;
+  font: 11px "DM Mono", monospace;
+  letter-spacing: .06em;
+  text-align: right;
+  text-shadow: 0 1px 5px #000;
+}
+
+.game-version {
+  position: absolute;
+  z-index: 2;
+  right: 27px;
+  top: 24px;
+  margin: 0;
+  color: #b6b0a177;
+  font-size: 9px;
+}
+
+[hidden] { display: none !important; }
+
+@keyframes arrive {
+  from { opacity: 0; transform: translateY(9px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (max-width: 600px) {
+  .menu-screen { padding: 28px; background: linear-gradient(90deg, #090a10ef, #090a10b8 72%, #090a1066); }
+  .menu-panel { width: 100%; }
+  .menu-actions { width: min(220px, 100%); }
+  .game-version { right: 14px; top: 14px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}

@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#08090e">
+    <meta name="description" content="The Last Train — a psychological horror game foundation.">
+    <title>THE LAST TRAIN</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <main class="game-shell" aria-label="The Last Train game">
+      <canvas id="game-canvas" width="1280" height="720" aria-label="A lonely station beneath a dark sky">
+        Your browser does not support HTML Canvas.
+      </canvas>
+
+      <section class="menu-screen" id="main-menu" aria-labelledby="game-title">
+        <div class="menu-panel">
+          <p class="eyebrow">A JOURNEY INTO THE UNKNOWN</p>
+          <h1 id="game-title">THE LAST<br><span>TRAIN</span></h1>
+          <p class="menu-subtitle">MIDNIGHT IS THE LAST DEPARTURE</p>
+          <nav class="menu-actions" aria-label="Main menu">
+            <button class="menu-button menu-button-primary" id="play-button" type="button">PLAY</button>
+            <button class="menu-button" id="settings-button" type="button">SETTINGS</button>
+            <button class="menu-button" id="exit-button" type="button">EXIT</button>
+          </nav>
+          <p class="menu-hint">THE PLATFORM IS WAITING</p>
+        </div>
+      </section>
+
+      <section class="settings-screen" id="settings-screen" aria-labelledby="settings-title" hidden>
+        <div class="settings-panel">
+          <p class="eyebrow">THE NIGHT CAN WAIT</p>
+          <h2 id="settings-title">SETTINGS</h2>
+          <p class="settings-copy">This foundation is best experienced in the dark.</p>
+          <button class="menu-button" id="fullscreen-button" type="button">ENTER FULLSCREEN</button>
+          <button class="menu-button menu-button-primary" id="settings-back-button" type="button">BACK</button>
+        </div>
+      </section>
+
+      <p class="game-status" id="game-status" role="status" aria-live="polite"></p>
+      <p class="game-version" aria-hidden="true">NO. 001 &nbsp;·&nbsp; 00:00</p>
+    </main>
+    <script type="module" src="src/main.js"></script>
+  </body>
+</html>
