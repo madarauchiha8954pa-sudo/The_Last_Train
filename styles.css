@@ -193,6 +193,40 @@ h1 span {
   text-shadow: 0 1px 5px #000;
 }
 
+.game-hud {
+  position: absolute;
+  z-index: 2;
+  top: 24px;
+  left: 27px;
+  display: grid;
+  gap: 7px;
+  pointer-events: none;
+  color: #ddd1bd;
+  font: 10px "DM Mono", monospace;
+  letter-spacing: .12em;
+  text-shadow: 0 1px 5px #000;
+}
+
+.game-hud p { margin: 0; }
+.game-hud span { color: #aa9b88; }
+
+.interaction-prompt {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  bottom: 34px;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 11px 17px;
+  border: 1px solid #d5c29b55;
+  background: #101117dc;
+  color: #eee2cb;
+  font: 11px "DM Mono", monospace;
+  letter-spacing: .08em;
+  text-align: center;
+  white-space: nowrap;
+}
+
 .game-version {
   position: absolute;
   z-index: 2;
@@ -215,6 +249,8 @@ h1 span {
   .menu-panel { width: 100%; }
   .menu-actions { width: min(220px, 100%); }
   .game-version { right: 14px; top: 14px; }
+  .game-hud { top: 14px; left: 14px; font-size: 8px; }
+  .interaction-prompt { bottom: 18px; max-width: calc(100% - 24px); white-space: normal; }
 }
 
 @media (prefers-reduced-motion: reduce) {

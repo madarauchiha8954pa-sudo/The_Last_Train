@@ -1,5 +1,10 @@
+import { CARRIAGE_COUNT, CARRIAGE_WIDTH } from "./scene.js";
+
 const WIDTH = 1280;
 const HEIGHT = 720;
+const LIGHTING_CANVAS = document.createElement("canvas");
+LIGHTING_CANVAS.width = WIDTH;
+LIGHTING_CANVAS.height = HEIGHT;
 
 function rect(ctx, x, y, width, height, color) {
   ctx.fillStyle = color;
@@ -128,7 +133,7 @@ function drawTrain(ctx, scene) {
   rect(ctx, 0, carY + 124, 1280, 3, "#e18562");
 }
 
-function drawPlayer(ctx) {
+function drawStationPlayer(ctx) {
   const x = 822;
   const y = 466;
   rect(ctx, x - 13, y + 42, 42, 7, "#090b10");
@@ -168,12 +173,274 @@ function drawLighting(ctx, scene) {
   rect(ctx, 0, 0, WIDTH, HEIGHT, vignette);
 }
 
-export function renderScene(ctx, scene) {
+function drawLandscape(ctx, scene, windowX, windowY, windowWidth, windowHeight, index) {
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(windowX, windowY, windowWidth, windowHeight);
+  ctx.clip();
+
+  const sky = ctx.createLinearGradient(0, windowY, 0, windowY + windowHeight);
+  sky.addColorStop(0, "#111723");
+  sky.addColorStop(1, "#25232a");
+  rect(ctx, windowX, windowY, windowWidth, windowHeight, sky);
+
+  for (let star = 0; star < 9; star += 1) {
+    const starX = windowX + ((star * 47 + index * 29) % windowWidth);
+    const starY = windowY + 9 + ((star * 23 + index * 13) % 42);
+    rect(ctx, starX, starY, 2, 2, "#88868a");
+  }
+
+  for (let layer = 0; layer < 2; layer += 1) {
+    const drift = scene.landscapeOffset * (layer === 0 ? 1 : 0.55);
+    const baseY = windowY + windowHeight * (layer === 0 ? 0.68 : 0.82);
+    const color = layer === 0 ? "#1b2028" : "#12171f";
+    rect(ctx, windowX, baseY, windowWidth, windowHeight - (baseY - windowY), color);
+    for (let shape = -2; shape < 7; shape += 1) {
+      const shapeX = windowX + shape * 83 - (drift % 83);
+      const shapeHeight = 17 + ((shape * 19 + index * 11 + 180) % 34);
+      rect(ctx, shapeX, baseY - shapeHeight, 34, shapeHeight, color);
+      rect(ctx, shapeX + 6, baseY - shapeHeight + 8, 3, 5, "#4e493e");
+      rect(ctx, shapeX + 21, baseY - shapeHeight + 17, 3, 5, "#403e3d");
+    }
+  }
+
+  ctx.restore();
+}
+
+function drawCarriage(ctx, scene, index) {
+  const start = index * CARRIAGE_WIDTH;
+  const wall = ctx.createLinearGradient(0, 120, 0, 590);
+  wall.addColorStop(0, "#343238");
+  wall.addColorStop(0.35, "#292930");
+  wall.addColorStop(1, "#25262c");
+  rect(ctx, start, 125, CARRIAGE_WIDTH, 463, wall);
+  rect(ctx, start, 126, CARRIAGE_WIDTH, 14, "#50474a");
+  rect(ctx, start, 146, CARRIAGE_WIDTH, 5, "#171a21");
+
+  for (let panel = 0; panel < 9; panel += 1) {
+    const x = start + panel * 135;
+    rect(ctx, x, 151, 3, 198, "#3d3a40");
+    rect(ctx, x + 5, 151, 1, 198, "#1c2028");
+  }
+
+  rect(ctx, start, 348, CARRIAGE_WIDTH, 8, "#17191f");
+  rect(ctx, start, 356, CARRIAGE_WIDTH, 7, "#61534c");
+
+  const windowPositions = [110, 340, 570, 800];
+  windowPositions.forEach((offset, windowIndex) => {
+    const x = start + offset;
+    rect(ctx, x - 8, 198, 180, 151, "#171a20");
+    rect(ctx, x, 206, 164, 135, "#71645b");
+    drawLandscape(ctx, scene, x + 8, 214, 148, 119, index * 4 + windowIndex);
+    rect(ctx, x + 4, 204, 4, 137, "#c0aa8d");
+    rect(ctx, x + 156, 204, 4, 137, "#c0aa8d");
+    rect(ctx, x + 78, 214, 3, 119, "#544b49");
+    rect(ctx, x + 1, 340, 162, 5, "#c0aa8d");
+    rect(ctx, x + 1, 198, 162, 5, "#c0aa8d");
+  });
+
+  for (let light = 0; light < 4; light += 1) {
+    const x = start + 130 + light * 270;
+    rect(ctx, x, 162, 98, 9, "#746b62");
+    rect(ctx, x + 8, 171, 82, 4, "#e5bd87");
+    rect(ctx, x + 2, 175, 94, 31, `rgba(226, 178, 117, ${0.025 + scene.lampPulse * 0.14})`);
+  }
+
+  rect(ctx, start + 58, 181, 855, 11, "#5a5350");
+  rect(ctx, start + 69, 192, 831, 5, "#292a30");
+  for (let bag = 0; bag < 6; bag += 1) {
+    const x = start + 118 + bag * 132;
+    rect(ctx, x, 169, 57, 14, bag % 2 === 0 ? "#474046" : "#3c4148");
+    rect(ctx, x + 5, 165, 18, 5, "#65584d");
+  }
+
+  for (const seatX of [150, 365, 580, 795]) {
+    const x = start + seatX;
+    rect(ctx, x - 7, 485, 138, 8, "#211e22");
+    rect(ctx, x + 3, 397, 12, 90, "#785d50");
+    rect(ctx, x + 15, 390, 91, 83, "#734a43");
+    rect(ctx, x + 22, 399, 76, 65, "#986457");
+    rect(ctx, x + 26, 405, 68, 51, "#614440");
+    rect(ctx, x + 18, 470, 96, 17, "#9a6b55");
+    rect(ctx, x + 22, 476, 89, 11, "#715046");
+    rect(ctx, x - 1, 465, 12, 26, "#bb936c");
+    rect(ctx, x + 113, 465, 12, 26, "#bb936c");
+    rect(ctx, x + 10, 487, 7, 13, "#3a3536");
+    rect(ctx, x + 108, 487, 7, 13, "#3a3536");
+  }
+
+  rect(ctx, start + 650, 404, 66, 75, "#34363d");
+  rect(ctx, start + 655, 409, 56, 65, "#55505a");
+  rect(ctx, start + 660, 414, 46, 9, "#89745e");
+  rect(ctx, start + 660, 430, 46, 5, "#24272e");
+
+  rect(ctx, start, 509, CARRIAGE_WIDTH, 14, "#474044");
+  rect(ctx, start, 523, CARRIAGE_WIDTH, 9, "#76604f");
+  rect(ctx, start, 532, CARRIAGE_WIDTH, 5, "#2a292e");
+  rect(ctx, start, 537, CARRIAGE_WIDTH, 48, "#343239");
+  rect(ctx, start, 585, CARRIAGE_WIDTH, 11, "#a17c5e");
+  rect(ctx, start, 596, CARRIAGE_WIDTH, 9, "#494044");
+  for (let tile = 0; tile < 9; tile += 1) {
+    rect(ctx, start + tile * 135 + 2, 542, 2, 42, "#454148");
+  }
+
+  const bathroomX = start + 860;
+  rect(ctx, bathroomX, 324, 150, 16, "#4b4547");
+  rect(ctx, bathroomX, 324, 16, 137, "#63534e");
+  rect(ctx, bathroomX + 134, 324, 16, 137, "#63534e");
+  rect(ctx, bathroomX + 16, 340, 118, 100, "#1c2028");
+  rect(ctx, bathroomX + 25, 350, 100, 79, "#252b32");
+  rect(ctx, bathroomX + 37, 363, 43, 26, "#aba496");
+  rect(ctx, bathroomX + 43, 368, 31, 16, "#31343a");
+  rect(ctx, bathroomX + 84, 363, 26, 44, "#aaa59b");
+  rect(ctx, bathroomX + 89, 368, 16, 29, "#30343a");
+  const restroomOpen = scene.bathrooms[index].open;
+  const bathroomDoorX = bathroomX + 8;
+  if (!restroomOpen) {
+    rect(ctx, bathroomDoorX, 445, 124, 16, "#5c4d48");
+    rect(ctx, bathroomDoorX + 6, 449, 112, 7, "#8d715e");
+    rect(ctx, bathroomDoorX + 106, 451, 4, 3, "#e0b477");
+  } else {
+    rect(ctx, bathroomDoorX, 445, 12, 16, "#5c4d48");
+    rect(ctx, bathroomDoorX + 112, 445, 12, 16, "#5c4d48");
+  }
+
+  rect(ctx, start, 119, CARRIAGE_WIDTH, 8, "#17191f");
+  rect(ctx, start, 607, CARRIAGE_WIDTH, 15, "#1a1b21");
+}
+
+function drawConnector(ctx, door) {
+  const x = door.x;
+  rect(ctx, x - 27, 128, 54, 305, "#17191f");
+  rect(ctx, x - 21, 132, 42, 291, "#494246");
+  rect(ctx, x - 15, 138, 30, 277, "#292a30");
+  rect(ctx, x - 28, 575, 56, 35, "#332f34");
+  rect(ctx, x - 20, 578, 40, 25, "#181a20");
+
+  if (door.open) {
+    rect(ctx, x - 24, 431, 14, 144, "#665248");
+    rect(ctx, x + 10, 431, 14, 144, "#665248");
+    rect(ctx, x - 20, 439, 6, 126, "#a07b5c");
+    rect(ctx, x + 14, 439, 6, 126, "#a07b5c");
+    rect(ctx, x - 10, 438, 20, 3, "#c2a27d");
+  } else {
+    rect(ctx, x - 25, 431, 50, 144, "#625047");
+    rect(ctx, x - 19, 437, 38, 132, "#8d7058");
+    rect(ctx, x - 14, 443, 28, 120, "#463c3d");
+    rect(ctx, x - 9, 449, 18, 108, "#594543");
+    rect(ctx, x + 11, 497, 4, 5, "#e0b477");
+  }
+
+  rect(ctx, x - 31, 423, 62, 8, "#a0886d");
+  rect(ctx, x - 32, 571, 64, 7, "#9b795e");
+}
+
+function drawPlayer(ctx, player) {
+  const x = player.x;
+  const y = player.y;
+  const walking = Math.hypot(player.velocityX, player.velocityY) > 12;
+  const stride = walking ? Math.sin(player.walkTime) * 5 : 0;
+  const facing = player.facingX < 0 ? -1 : 1;
+  rect(ctx, x - 15, y + 13, 30, 5, "#17181d");
+  rect(ctx, x - 10, y - 28, 20, 30, "#303039");
+  rect(ctx, x - 8, y - 39, 16, 15, "#c19a7e");
+  rect(ctx, x - 10, y - 42, 20, 6, "#201f25");
+  rect(ctx, x - 13, y - 37, 6, 6, "#201f25");
+  rect(ctx, x - 8, y - 22, 16, 4, "#211f25");
+  rect(ctx, x - 14, y - 24 + stride * 0.3, 6, 24, "#37333a");
+  rect(ctx, x + 8, y - 24 - stride * 0.3, 6, 24, "#37333a");
+  rect(ctx, x - 10 + stride, y, 8, 17, "#24232a");
+  rect(ctx, x + 2 - stride, y, 8, 17, "#24232a");
+  rect(ctx, x - 11 + stride, y + 14, 11, 4, "#17171c");
+  rect(ctx, x + 1 - stride, y + 14, 11, 4, "#17171c");
+  rect(ctx, x + facing * 7, y - 31, 3, 3, "#342c2a");
+}
+
+function drawFlashlight(ctx, player, scene) {
+  const light = LIGHTING_CANVAS.getContext("2d");
+  if (!light) return;
+
+  light.clearRect(0, 0, WIDTH, HEIGHT);
+  light.globalCompositeOperation = "source-over";
+  light.fillStyle = `rgba(3, 4, 9, ${player.flashlightOn ? 0.79 : 0.91})`;
+  light.fillRect(0, 0, WIDTH, HEIGHT);
+  light.globalCompositeOperation = "destination-out";
+
+  const x = player.x - scene.camera.x;
+  const y = player.y - scene.camera.y - 20;
+  const direction = Math.atan2(player.facingY, player.facingX);
+
+  if (player.flashlightOn) {
+    const glow = light.createRadialGradient(x, y, 0, x, y, 102);
+    glow.addColorStop(0, "rgba(0, 0, 0, 0.98)");
+    glow.addColorStop(1, "rgba(0, 0, 0, 0)");
+    light.fillStyle = glow;
+    light.fillRect(x - 104, y - 104, 208, 208);
+
+    const beam = light.createRadialGradient(x, y, 12, x, y, 370);
+    beam.addColorStop(0, "rgba(0, 0, 0, 0.9)");
+    beam.addColorStop(0.6, "rgba(0, 0, 0, 0.58)");
+    beam.addColorStop(1, "rgba(0, 0, 0, 0)");
+    light.beginPath();
+    light.moveTo(x, y);
+    light.arc(x, y, 370, direction - 0.48, direction + 0.48);
+    light.closePath();
+    light.fillStyle = beam;
+    light.fill();
+  }
+
+  light.globalCompositeOperation = "source-over";
+
+  ctx.drawImage(LIGHTING_CANVAS, 0, 0);
+  if (!player.flashlightOn) return;
+
+  const beamTint = ctx.createRadialGradient(x, y, 4, x, y, 265);
+  beamTint.addColorStop(0, "rgba(255, 218, 164, 0.13)");
+  beamTint.addColorStop(0.55, "rgba(255, 218, 164, 0.045)");
+  beamTint.addColorStop(1, "rgba(255, 218, 164, 0)");
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(x, y);
+  ctx.arc(x, y, 265, direction - 0.48, direction + 0.48);
+  ctx.closePath();
+  ctx.fillStyle = beamTint;
+  ctx.fill();
+  ctx.restore();
+}
+
+function renderInterior(ctx, scene, player) {
+  ctx.fillStyle = "#12151c";
+  ctx.fillRect(0, 0, WIDTH, HEIGHT);
+  ctx.save();
+  ctx.translate(-scene.camera.x, -scene.camera.y);
+
+  const firstCarriage = Math.max(0, Math.floor(scene.camera.x / CARRIAGE_WIDTH) - 1);
+  const lastCarriage = Math.min(CARRIAGE_COUNT - 1, Math.ceil((scene.camera.x + WIDTH) / CARRIAGE_WIDTH));
+  for (let index = firstCarriage; index <= lastCarriage; index += 1) {
+    drawCarriage(ctx, scene, index);
+  }
+  for (const door of scene.doors) drawConnector(ctx, door);
+
+  ctx.restore();
+  drawFlashlight(ctx, player, scene);
+  ctx.save();
+  ctx.translate(-scene.camera.x, -scene.camera.y);
+  drawPlayer(ctx, player);
+  ctx.restore();
+}
+
+export function renderScene(ctx, scene, player) {
   ctx.clearRect(0, 0, WIDTH, HEIGHT);
+
+  if (scene.playing && player) {
+    renderInterior(ctx, scene, player);
+    return;
+  }
+
   drawSky(ctx);
   drawStation(ctx, scene);
   drawTrain(ctx, scene);
   drawFog(ctx, scene);
-  drawPlayer(ctx);
+  drawStationPlayer(ctx);
   drawLighting(ctx, scene);
 }

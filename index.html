@@ -39,6 +39,12 @@
       </section>
 
       <p class="game-status" id="game-status" role="status" aria-live="polite"></p>
+      <section class="game-hud" id="game-hud" aria-label="Game controls" hidden>
+        <p>W A S D / ARROWS <span>MOVE</span></p>
+        <p id="carriage-indicator">CARRIAGE 1 / 3</p>
+        <p id="flashlight-state">FLASHLIGHT: ON · F</p>
+      </section>
+      <p class="interaction-prompt" id="interaction-prompt" role="status" aria-live="polite" hidden></p>
       <p class="game-version" aria-hidden="true">NO. 001 &nbsp;·&nbsp; 00:00</p>
     </main>
     <script type="module" src="src/main.js"></script>
